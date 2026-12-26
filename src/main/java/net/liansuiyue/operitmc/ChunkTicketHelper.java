@@ -27,7 +27,8 @@ public final class ChunkTicketHelper {
 		if (want == has) {
 			return;
 		}
-		ChunkPos pos = new ChunkPos(be.getBlockPos());
+		BlockPos bp = be.getBlockPos();
+		ChunkPos pos = new ChunkPos(bp.getX() >> 4, bp.getZ() >> 4);
 		if (want) {
 			addTicket(serverWorld, pos);
 		} else {
@@ -40,8 +41,12 @@ public final class ChunkTicketHelper {
 	private static void addTicket(net.minecraft.server.level.ServerLevel world, ChunkPos pos) {
 		try {
 			// 方式A：26.x chunk map 通用 addTicket(TicketType, ChunkPos, int, long)
-			var chunkMap = world.getChunkSource().chunkMap;
-			var ticketStorage = chunkMap.ticketStorage;
+			java.lang.reflect.Field cmF = world.getChunkSource().getClass().getField("chunkMap");
+			cmF.setAccessible(true);
+			Object chunkMap = cmF.get(world.getChunkSource());
+			java.lang.reflect.Field tsF = chunkMap.getClass().getField("ticketStorage");
+			tsF.setAccessible(true);
+			Object ticketStorage = tsF.get(chunkMap);
 			// TicketType.PORTAL 是固定长期票据（负时间戳也能稳定加载）
 			TicketType type = TicketType.PORTAL;
 			long key = pos.toLong();
@@ -57,8 +62,12 @@ public final class ChunkTicketHelper {
 
 	private static void removeTicket(net.minecraft.server.level.ServerLevel world, ChunkPos pos) {
 		try {
-			var chunkMap = world.getChunkSource().chunkMap;
-			var ticketStorage = chunkMap.ticketStorage;
+			java.lang.reflect.Field cmF = world.getChunkSource().getClass().getField("chunkMap");
+			cmF.setAccessible(true);
+			Object chunkMap = cmF.get(world.getChunkSource());
+			java.lang.reflect.Field tsF = chunkMap.getClass().getField("ticketStorage");
+			tsF.setAccessible(true);
+			Object ticketStorage = tsF.get(chunkMap);
 			TicketType type = TicketType.PORTAL;
 			var m = ticketStorage.getClass().getMethod("removeTicket", TicketType.class, ChunkPos.class, int.class);
 			m.setAccessible(true);

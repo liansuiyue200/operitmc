@@ -7,6 +7,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -15,7 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.phys.BlockHitResult;
+import net.minecraft.world.phys.BlockHitResult;
 
 public class ChunkLoaderBlock extends BaseEntityBlock {
 	public static final MapCodec<ChunkLoaderBlock> CODEC = simpleCodec(ChunkLoaderBlock::new);
@@ -52,8 +53,8 @@ public class ChunkLoaderBlock extends BaseEntityBlock {
 
 	@Override
 	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
-		if (world instanceof ServerLevel) {
-			return validateTicker(type, OperitMod.CHUNK_LOADER_BE, ChunkLoaderBlockEntity::serverTick);
+		if (world instanceof ServerLevel && type == OperitMod.CHUNK_LOADER_BE) {
+			return (BlockEntityTicker<T>) (BlockEntityTicker<ChunkLoaderBlockEntity>) ChunkLoaderBlockEntity::serverTick;
 		}
 		return null;
 	}
@@ -61,7 +62,7 @@ public class ChunkLoaderBlock extends BaseEntityBlock {
 	// 右键：翻转 armed 总开关（lit 贴图切换）
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
-		if (!world.isClientSide) {
+		if (!(world instanceof ServerLevel)) {
 			boolean armed = !state.getValue(LIT);
 			world.setBlock(pos, state.setValue(LIT, armed), 3);
 			if (world.getBlockEntity(pos) instanceof ChunkLoaderBlockEntity be) {
@@ -75,7 +76,7 @@ public class ChunkLoaderBlock extends BaseEntityBlock {
 	// 红石变化 → 下一 tick 检查
 	@Override
 	protected void neighborChanged(BlockState state, Level world, BlockPos pos, Block neighborBlock, BlockPos fromPos, boolean notify) {
-		if (!world.isClientSide) {
+		if (!(world instanceof ServerLevel)) {
 			world.scheduleTick(pos, this, 1);
 		}
 	}
