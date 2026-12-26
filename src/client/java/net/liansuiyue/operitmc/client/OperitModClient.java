@@ -3,6 +3,7 @@ package net.liansuiyue.operitmc.client;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.liansuiyue.operitmc.ChunkLoaderBlock;
+import net.liansuiyue.operitmc.ChunkTicketHelper;
 import net.liansuiyue.operitmc.OperitMod;
 
 import net.minecraft.client.Minecraft;
