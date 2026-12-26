@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		" R ",
+		"PEM",
+		" R "
+	],
+	"key": {
+		"P": { "item": "minecraft:ender_pearl" },
+		"E": { "item": "minecraft:water_bucket" },
+		"M": { "item": "minecraft:magma_block" },
+		"R": { "item": "minecraft:redstone" }
+	},
+	"result": {
+		"id": "operitmc:chunk_loader",
+		"count": 1
+	}
+}

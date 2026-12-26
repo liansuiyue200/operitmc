@@ -1,0 +1,6 @@
+{
+	"parent": "minecraft:block/cube_all",
+	"textures": {
+		"all": "operitmc:block/chunk_loader_off"
+	}
+}

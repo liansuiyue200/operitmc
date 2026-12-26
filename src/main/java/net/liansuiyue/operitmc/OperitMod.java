@@ -2,7 +2,14 @@ package net.liansuiyue.operitmc;
 
 import net.fabricmc.api.ModInitializer;
 
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,18 +17,30 @@ import org.slf4j.LoggerFactory;
 public class OperitMod implements ModInitializer {
 	public static final String MOD_ID = "operitmc";
 
-	// This logger is used to write text to the console and the log file.
-	// It is considered best practice to use your mod id as the logger's name.
-	// That way, it's clear which mod wrote info, warnings, and errors.
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+	public static Block CHUNK_LOADER;
+	public static BlockEntityType<ChunkLoaderBlockEntity> CHUNK_LOADER_BE;
 
 	@Override
 	public void onInitialize() {
-		// This code runs as soon as Minecraft is in a mod-load-ready state.
-		// However, some things (like resources) may still be uninitialized.
-		// Proceed with mild caution.
+		LOGGER.info("OperitMC initializing...");
 
-		LOGGER.info("OperitMC initialized!");
+		CHUNK_LOADER = Registry.register(BuiltInRegistries.BLOCK,
+				id("chunk_loader"),
+				new ChunkLoaderBlock(BlockBehaviour.Properties.of()
+						.strength(3.0f, 6.0f)
+						.requiresCorrectToolForDrops()));
+
+		Registry.register(BuiltInRegistries.ITEM,
+				id("chunk_loader"),
+				new BlockItem(CHUNK_LOADER, new Item.Properties()));
+
+		CHUNK_LOADER_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+				id("chunk_loader"),
+				BlockEntityType.Builder.create(ChunkLoaderBlockEntity::new, CHUNK_LOADER).build(null));
+
+		LOGGER.info("OperitMC initialized. Chunk loader registered.");
 	}
 
 	public static Identifier id(String path) {

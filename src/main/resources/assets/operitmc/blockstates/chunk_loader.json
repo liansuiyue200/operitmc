@@ -1,0 +1,8 @@
+{
+	"variants": {
+		"lit=false,powered=false": { "model": "operitmc:block/chunk_loader_off" },
+		"lit=true,powered=false": { "model": "operitmc:block/chunk_loader_power_off" },
+		"lit=true,powered=true": { "model": "operitmc:block/chunk_loader_power_on" },
+		"lit=false,powered=true": { "model": "operitmc:block/chunk_loader_off" }
+	}
+}
