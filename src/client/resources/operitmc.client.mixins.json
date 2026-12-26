@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "net.liansuiyue.operitmc.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"OperitClientMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
