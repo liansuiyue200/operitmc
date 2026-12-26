@@ -38,7 +38,7 @@ public class OperitMod implements ModInitializer {
 
 		CHUNK_LOADER_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
 				id("chunk_loader"),
-				new BlockEntityType<>(ChunkLoaderBlockEntity::new, CHUNK_LOADER));
+				new BlockEntityType<>(ChunkLoaderBlockEntity::new, java.util.Set.of(CHUNK_LOADER)));
 
 		LOGGER.info("OperitMC initialized. Chunk loader registered.");
 	}
