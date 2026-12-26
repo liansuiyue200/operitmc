@@ -1,80 +1,63 @@
 package net.liansuiyue.operitmc;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.TicketType;
-import net.minecraft.server.level.Ticket;
-import net.minecraft.util.SortedArraySet;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
  * 区块加载票据管理。
- * 26.x 的 ticket API 没有稳定的公开注册表，这里用「强制已知 TicketType」+
- * 反射兜底两种方式做，编译期以 try 兜底，运行时哪个能用用哪个。
+ * 26.2 路线：直接使用原版 /forceload 同款公开 API setChunkForced（FORCED 票据），
+ * 不再走反射，稳定且实体刻齐全（刷铁机可正常工作）。
  */
 public final class ChunkTicketHelper {
-	private static final int RADIUS = 1; // 3x3 区块常加载
-	private static final long TICKET_LIFETIME = Long.MAX_VALUE / 2; // 近似永久
+	private ChunkTicketHelper() {
+	}
 
-	private ChunkTicketHelper() {}
+	/** 加载半径（R=1 即以方块为中心 3x3 区块） */
+	public static final int RADIUS = 1;
 
-	public static void sync(ChunkLoaderBlockEntity be, Level world) {
-		if (!(world instanceof net.minecraft.server.level.ServerLevel serverWorld)) {
-			return;
+	/** 以方块为中心，加载周围 (2R+1)x(2R+1) 区块 */
+	public static void addTickets(ServerLevel world, BlockPos pos) {
+		ChunkPos center = new ChunkPos(pos);
+		for (int dx = -RADIUS; dx <= RADIUS; dx++) {
+			for (int dz = -RADIUS; dz <= RADIUS; dz++) {
+				world.setChunkForced(center.x() + dx, center.z() + dz, true);
+			}
 		}
-		boolean want = be.shouldLoad();
+	}
+
+	/** 对称释放全部票据 */
+	public static void removeTickets(ServerLevel world, BlockPos pos) {
+		ChunkPos center = new ChunkPos(pos);
+		for (int dx = -RADIUS; dx <= RADIUS; dx++) {
+			for (int dz = -RADIUS; dz <= RADIUS; dz++) {
+				world.setChunkForced(center.x() + dx, center.z() + dz, false);
+			}
+		}
+	}
+
+	/** 每 tick 校准：让票据状态与 armed&&powered 期望一致 */
+	public static void sync(BlockEntity be, ServerLevel world) {
+		boolean want = be instanceof ChunkLoaderBlockEntity clbe && clbe.shouldLoad();
 		boolean has = be.isTicketActive();
-		if (want == has) {
-			return;
-		}
-		BlockPos bp = be.getBlockPos();
-		ChunkPos pos = new ChunkPos(bp.getX() >> 4, bp.getZ() >> 4);
-		if (want) {
-			addTicket(serverWorld, pos);
-		} else {
-			removeTicket(serverWorld, pos);
-		}
-		be.setTicketActive(want);
-	}
-
-	@SuppressWarnings({"unchecked", "rawtypes"})
-	private static void addTicket(net.minecraft.server.level.ServerLevel world, ChunkPos pos) {
-		try {
-			// 方式A：26.x chunk map 通用 addTicket(TicketType, ChunkPos, int, long)
-			java.lang.reflect.Field cmF = world.getChunkSource().getClass().getField("chunkMap");
-			cmF.setAccessible(true);
-			Object chunkMap = cmF.get(world.getChunkSource());
-			java.lang.reflect.Field tsF = chunkMap.getClass().getField("ticketStorage");
-			tsF.setAccessible(true);
-			Object ticketStorage = tsF.get(chunkMap);
-			// TicketType.PORTAL 是固定长期票据（负时间戳也能稳定加载）
-			TicketType type = TicketType.PORTAL;
-			long key = pos.toLong();
-			// 通过 ticketStorage 的 addTicket 方法
-			var m = ticketStorage.getClass().getMethod("addTicket", TicketType.class, ChunkPos.class, int.class, long.class);
-			m.setAccessible(true);
-			m.invoke(ticketStorage, type, pos, RADIUS, TICKET_LIFETIME);
-			OperitMod.LOGGER.info("Chunk loader ticket added at {}", pos);
-		} catch (Exception e) {
-			OperitMod.LOGGER.error("addTicket failed", e);
+		if (want && !has) {
+			addTickets(world, be.getBlockPos());
+			be.setTicketActive(true);
+			OperitMod.LOGGER.info("Chunk loader ON at {}", be.getBlockPos());
+		} else if (!want && has) {
+			removeTickets(world, be.getBlockPos());
+			be.setTicketActive(false);
+			OperitMod.LOGGER.info("Chunk loader OFF at {}", be.getBlockPos());
 		}
 	}
 
-	private static void removeTicket(net.minecraft.server.level.ServerLevel world, ChunkPos pos) {
-		try {
-			java.lang.reflect.Field cmF = world.getChunkSource().getClass().getField("chunkMap");
-			cmF.setAccessible(true);
-			Object chunkMap = cmF.get(world.getChunkSource());
-			java.lang.reflect.Field tsF = chunkMap.getClass().getField("ticketStorage");
-			tsF.setAccessible(true);
-			Object ticketStorage = tsF.get(chunkMap);
-			TicketType type = TicketType.PORTAL;
-			var m = ticketStorage.getClass().getMethod("removeTicket", TicketType.class, ChunkPos.class, int.class);
-			m.setAccessible(true);
-			m.invoke(ticketStorage, type, pos, RADIUS);
-			OperitMod.LOGGER.info("Chunk loader ticket removed at {}", pos);
-		} catch (Exception e) {
-			OperitMod.LOGGER.error("removeTicket failed", e);
+	/** 兜底：方块被破坏/替换时若票据还挂着则释放 */
+	public static void shutdown(BlockEntity be) {
+		if (be.isTicketActive() && be.getLevel() instanceof ServerLevel world) {
+			removeTickets(world, be.getBlockPos());
+			be.setTicketActive(false);
+			OperitMod.LOGGER.info("Chunk loader cleaned up at {}", be.getBlockPos());
 		}
 	}
 }

@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class ChunkLoaderBlock extends BaseEntityBlock {
@@ -75,7 +76,7 @@ public class ChunkLoaderBlock extends BaseEntityBlock {
 
 	// 红石变化 → 下一 tick 检查
 	@Override
-	protected void neighborChanged(BlockState state, Level world, BlockPos pos, Block neighborBlock, BlockPos fromPos, boolean notify) {
+	protected void neighborChanged(BlockState state, Level world, BlockPos pos, Block neighborBlock, Orientation orientation, boolean notify) {
 		if (!(world instanceof ServerLevel)) {
 			world.scheduleTick(pos, this, 1);
 		}

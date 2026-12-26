@@ -71,5 +71,7 @@ public class ChunkLoaderBlockEntity extends BlockEntity {
 		this.armed = input.getBooleanOr("armed", false);
 		// 读档后视为无票据，由 ticker 下一帧补发
 		this.ticketActive = false;
+		// 兜底：BE 被移除（方块被挖/替换）时释放仍挂着的加载票据
+		this.onRemoved = () -> ChunkTicketHelper.shutdown(this);
 	}
 }
