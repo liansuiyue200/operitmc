@@ -1,9 +1,14 @@
-# Example Mod
+# OperitMC
 
-## Setup
+Minecraft Fabric 模组（MC 26.4.1 / Java 25），通过 GitHub Actions 云端自动编译。
 
-For setup instructions, please see the [Fabric Documentation page](https://docs.fabricmc.net/develop/getting-started/creating-a-project#setting-up) related to the IDE that you are using.
+## 使用方式
+1. push 到 main 分支 → Actions 自动编译
+2. 到 Actions 页面下载 Artifacts（jar）
+3. 丢进 `.minecraft/mods/`（需 Fabric Loader 0.20.1+ 和 Fabric API 0.170.0+）
+
+## 流水线状态
+[![build](https://github.com/liansuiyue200/operitmc/actions/workflows/build.yml/badge.svg)](https://github.com/liansuiyue200/operitmc/actions)
 
 ## License
-
-This template is available under the CC0 license. Feel free to learn from it and incorporate it in your own projects.
+模板基于 CC0（FabricMC/fabric-example-mod 26.4.1 分支）。
