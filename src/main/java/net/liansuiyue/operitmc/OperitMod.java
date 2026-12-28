@@ -4,7 +4,9 @@ import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -19,6 +21,12 @@ public class OperitMod implements ModInitializer {
 
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
+	// 26.x：方块/物品构造时就必须绑定 registry id（Properties.setId 门禁）
+	public static final ResourceKey<Block> CHUNK_LOADER_KEY = ResourceKey.create(
+			Registries.BLOCK, Identifier.fromNamespaceAndPath(MOD_ID, "chunk_loader"));
+	public static final ResourceKey<Item> CHUNK_LOADER_ITEM_KEY = ResourceKey.create(
+			Registries.ITEM, Identifier.fromNamespaceAndPath(MOD_ID, "chunk_loader"));
+
 	public static Block CHUNK_LOADER;
 	public static BlockEntityType<ChunkLoaderBlockEntity> CHUNK_LOADER_BE;
 
@@ -27,14 +35,16 @@ public class OperitMod implements ModInitializer {
 		LOGGER.info("OperitMC initializing...");
 
 		CHUNK_LOADER = Registry.register(BuiltInRegistries.BLOCK,
-				id("chunk_loader"),
+				CHUNK_LOADER_KEY,
 				new ChunkLoaderBlock(BlockBehaviour.Properties.of()
+						.setId(CHUNK_LOADER_KEY)
 						.strength(3.0f, 6.0f)
 						.requiresCorrectToolForDrops()));
 
 		Registry.register(BuiltInRegistries.ITEM,
-				id("chunk_loader"),
-				new BlockItem(CHUNK_LOADER, new Item.Properties()));
+				CHUNK_LOADER_ITEM_KEY,
+				new BlockItem(CHUNK_LOADER, new Item.Properties()
+						.setId(CHUNK_LOADER_ITEM_KEY)));
 
 		CHUNK_LOADER_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
 				id("chunk_loader"),
