@@ -7,10 +7,10 @@
 		" R "
 	],
 	"key": {
-		"P": { "item": "minecraft:ender_pearl" },
-		"E": { "item": "minecraft:water_bucket" },
-		"M": { "item": "minecraft:magma_block" },
-		"R": { "item": "minecraft:redstone" }
+		"P": "minecraft:ender_pearl",
+		"E": "minecraft:water_bucket",
+		"M": "minecraft:magma_block",
+		"R": "minecraft:redstone"
 	},
 	"result": {
 		"id": "operitmc:chunk_loader",

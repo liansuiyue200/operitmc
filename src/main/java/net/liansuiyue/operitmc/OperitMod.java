@@ -8,10 +8,13 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,6 +31,7 @@ public class OperitMod implements ModInitializer {
 			Registries.ITEM, Identifier.fromNamespaceAndPath(MOD_ID, "chunk_loader"));
 
 	public static Block CHUNK_LOADER;
+	public static Item CHUNK_LOADER_ITEM;
 	public static BlockEntityType<ChunkLoaderBlockEntity> CHUNK_LOADER_BE;
 
 	@Override
@@ -41,7 +45,7 @@ public class OperitMod implements ModInitializer {
 						.strength(3.0f, 6.0f)
 						.requiresCorrectToolForDrops()));
 
-		Registry.register(BuiltInRegistries.ITEM,
+		CHUNK_LOADER_ITEM = Registry.register(BuiltInRegistries.ITEM,
 				CHUNK_LOADER_ITEM_KEY,
 				new BlockItem(CHUNK_LOADER, new Item.Properties()
 						.setId(CHUNK_LOADER_ITEM_KEY)));
@@ -49,6 +53,13 @@ public class OperitMod implements ModInitializer {
 		CHUNK_LOADER_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
 				id("chunk_loader"),
 				new BlockEntityType<>(ChunkLoaderBlockEntity::new, java.util.Set.of(CHUNK_LOADER)));
+
+		// 26.x：第三方物品必须显式挂进创造模式标签页（原版 tab key 为 private，
+		// 用同 id ResourceKey 的 intern 机制引用原版实例）
+		ResourceKey<CreativeModeTab> FUNCTIONAL_TAB = ResourceKey.create(
+				Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("functional_blocks"));
+		CreativeModeTabEvents.modifyOutputEvent(FUNCTIONAL_TAB).register(output ->
+				output.accept(CHUNK_LOADER_ITEM));
 
 		LOGGER.info("OperitMC initialized. Chunk loader registered.");
 	}

@@ -2,7 +2,7 @@
 	"type": "minecraft:crafting_shapeless",
 	"category": "misc",
 	"ingredients": [
-		{ "item": "operitmc:chunk_loader" }
+		"operitmc:chunk_loader"
 	],
 	"result": {
 		"id": "minecraft:bucket",
