@@ -13,16 +13,17 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * 客户端缓存「已武装」的区块加载器位置。
- * 通过 Fabric API 的 BlockEntity 加载/卸载事件维护集合：
- * 只要有加载器 BE 出现在客户端世界且 lit=true 就纳入渲染集合。
+ * 客户端缓存「客户端世界已出现的」区块加载器位置索引。
+ * 注意：BE 的 armed 是服务端私有字段，不随 BE 同步包传输（客户端恒 false），
+ * 所以这里只收录「加载器存在」，armed 与否交给渲染层每帧读方块状态 LIT 过滤
+ * （LIT 是服务端权威状态，走原版方块同步，天然实时）。
  */
 public final class ArmedLoaderCache {
 	private static final Set<BlockPos> ARMED = Collections.synchronizedSet(new HashSet<>());
 
 	static {
 		ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((be, world) -> {
-			if (be instanceof ChunkLoaderBlockEntity cl && cl.isArmed()) {
+			if (be instanceof ChunkLoaderBlockEntity) {
 				ARMED.add(be.getBlockPos());
 			}
 		});

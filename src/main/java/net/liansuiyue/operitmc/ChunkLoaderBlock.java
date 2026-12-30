@@ -61,23 +61,24 @@ public class ChunkLoaderBlock extends BaseEntityBlock {
 	}
 
 	// 右键：翻转 armed 总开关（lit 贴图切换）
+	// 26.x 语义与原版拉杆一致：逻辑必须跑在服务端分支（isClientSide()==false），
+	// 否则状态只改在客户端、服务端 armed 永远 false（静默失效+重进世界贴图弹回）
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
-		if (!(world instanceof ServerLevel)) {
+		if (!world.isClientSide()) {
 			boolean armed = !state.getValue(LIT);
 			world.setBlock(pos, state.setValue(LIT, armed), 3);
 			if (world.getBlockEntity(pos) instanceof ChunkLoaderBlockEntity be) {
 				be.setArmed(armed);
 			}
-			world.scheduleTick(pos, this, 1);
 		}
 		return InteractionResult.SUCCESS;
 	}
 
-	// 红石变化 → 下一 tick 检查
+	// 红石变化 → 服务端下一 tick 检查（tick 只会在 ServerLevel 执行）
 	@Override
 	protected void neighborChanged(BlockState state, Level world, BlockPos pos, Block neighborBlock, Orientation orientation, boolean notify) {
-		if (!(world instanceof ServerLevel)) {
+		if (!world.isClientSide()) {
 			world.scheduleTick(pos, this, 1);
 		}
 	}
